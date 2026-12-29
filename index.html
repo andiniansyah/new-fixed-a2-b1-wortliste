@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Goethe A2–B2 Wortliste — Flashcards, Statistik & Übungen</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen antialiased pb-16">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 py-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+            Goethe A2–B2 <span class="text-brand-600">Wortliste</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-500">
+            2.680 kosakata • 101 frasa • Target 6.414 aktivitas kuis (PG, Isian, Satzbau, Reading & Multi-Gap)
+          </p>
+        </div>
+
+        <!-- Global Progress Pill -->
+        <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2">
+          <div class="flex flex-col">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Progres Hafalan</span>
+            <div class="flex items-baseline gap-1.5">
+              <span id="masteredCount" class="text-base font-bold text-emerald-600">0</span>
+              <span class="text-xs text-slate-400">hafal · <span id="learningCount" class="text-amber-600 font-semibold">0</span> dipelajari / <span id="totalVocabCount">0</span></span>
+            </div>
+          </div>
+          <div class="w-16 h-2 bg-slate-200 rounded-full overflow-hidden flex">
+            <div id="masteredBar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            <div id="learningBar" class="h-full bg-amber-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-2 mt-4 overflow-x-auto pb-1" role="tablist">
+        <button data-tab="flashcard" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition bg-brand-600 text-white shadow-sm">
+          Flashcard Kosakata
+        </button>
+        <button data-tab="phrases" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          Frasa & Kolokasi
+        </button>
+        <button data-tab="quiz" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          Kuis Kompleks
+        </button>
+        <button data-tab="stats" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          Statistik & Kesalahan
+        </button>
+        <button data-tab="tips" class="tab-btn whitespace-nowrap px-4 py-2 rounded-xl text-sm font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+          Nuansa & Satzbau
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 mt-6">
+    <div class="focus-toolbar" id="focusToolbar">
+      <span class="text-xs font-semibold text-slate-600">✦ Fokus belajar · satu latihan dalam satu waktu</span>
+      <div class="flex items-center gap-2">
+        <button type="button" id="focusFiltersBtn">Tampilkan filter</button>
+        <button type="button" id="exitFocusBtn">Keluar dari fokus ✕</button>
+      </div>
+    </div>
+
+    <!-- ==================== PANEL: FLASHCARD KOSAKATA ==================== -->
+    <section id="panel-flashcard" class="panel">
+      <div id="vocabFilterCard" class="focus-filter-card bg-white border border-slate-200 rounded-2xl p-4 shadow-sm mb-5 space-y-3">
+        <div class="flex flex-col md:flex-row gap-3">
+          <div class="relative flex-1">
+            <input type="text" id="searchInput" placeholder="Cari kata Jerman, arti Indonesia, atau tips nuansa..."
+              class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+            </svg>
+          </div>
+          <select id="statusFilter" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="all">Semua Status</option>
+            <option value="new">Belum Hafal</option>
+            <option value="learning">Sedang Dipelajari ◷</option>
+            <option value="mastered">Sudah Hafal ✓</option>
+          </select>
+        </div>
+
+        <div><div class="text-[11px] font-bold uppercase tracking-wide text-slate-400 mb-1">Jenis kata</div><div class="flex flex-wrap gap-1.5" id="posFilterBar"></div></div>
+        <div><div class="text-[11px] font-bold uppercase tracking-wide text-slate-400 mb-1">Level / sumber</div><div class="flex flex-wrap gap-1.5" id="levelFilterBar"></div></div>
+        <div class="flex flex-wrap gap-1" id="letterFilterBar"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs text-slate-500">
+          <span id="cardMeta">Menampilkan 0 kartu</span>
+          <div class="flex gap-2">
+            <button id="importModalBtn" class="px-3 py-1.5 rounded-lg bg-brand-50 border border-brand-200 hover:bg-brand-100 font-semibold text-brand-700">+ Tambah Kosakata</button>
+            <button id="flipAllResetBtn" class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 font-medium text-slate-700">Tutup Semua Kartu</button>
+            <button id="clearMasteredBtn" class="px-3 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 font-medium">Reset Status Hafalan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2">
+          <button id="vocabListViewBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border bg-brand-600 border-brand-600 text-white">Daftar kartu</button>
+          <button id="vocabStudyViewBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border bg-white border-slate-200 text-slate-600 hover:bg-slate-50">Latihan satu kartu</button>
+          <button id="vocabShuffleBtn" type="button" aria-pressed="false" class="px-3 py-2 rounded-xl text-xs font-semibold border bg-white border-slate-200 text-slate-600 hover:bg-slate-50">Acak urutan</button>
+        </div>
+        <div id="vocabSlideNav" class="hidden items-center gap-2">
+          <button id="vocabPrevBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold">← Back</button>
+          <span id="vocabSlideCount" class="text-xs font-semibold text-slate-500 min-w-[76px] text-center">1 / 1</span>
+          <button id="vocabNextBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Next →</button>
+        </div>
+      </div>
+      <p id="vocabStudyCaption" class="hidden text-center text-xs text-slate-400 mb-3">Klik kartu untuk membalik. Gunakan tombol status di kartu untuk menandai Belum / Dipelajari / Hafal.</p>
+
+      <div id="cardGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <div class="text-center mt-6">
+        <button id="loadMoreBtn" class="hidden px-6 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 shadow-sm transition">
+          Muat lebih banyak kartu
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL: FRASA & KOLOKASI ==================== -->
+    <section id="panel-phrases" class="panel hidden">
+      <div class="bg-gradient-to-r from-brand-600 to-indigo-600 text-white rounded-2xl p-5 mb-5 shadow-sm">
+        <h2 class="text-lg font-bold mb-1">Flashcard Frasa & Kolokasi (A2–B1)</h2>
+        <p class="text-sm text-brand-100">
+          101 frasa dan kolokasi dari kosakata sumber. Setiap kartu menjelaskan preposisi, kasus, trennbare Verben, dan pola kalimat alami.
+        </p>
+      </div>
+      <div id="phraseFilterCard" class="focus-filter-card bg-white border border-slate-200 rounded-2xl p-4 shadow-sm mb-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="phraseSearchInput" type="search" placeholder="Cari frasa, arti, atau kata sumber..."
+            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          <select id="phraseStatusFilter" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700">
+            <option value="all">Semua status hafalan</option>
+            <option value="new">Belum hafal</option>
+            <option value="learning">Sedang dipelajari ◷</option>
+            <option value="mastered">Sudah hafal ✓</option>
+          </select>
+        </div>
+        <p id="phraseMeta" class="text-xs text-slate-500 mt-3">Menampilkan 0 frasa</p>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-2">
+          <button id="phraseListViewBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border bg-brand-600 border-brand-600 text-white">Daftar frasa</button>
+          <button id="phraseStudyViewBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border bg-white border-slate-200 text-slate-600 hover:bg-slate-50">Latihan satu frasa</button>
+          <button id="phraseShuffleBtn" type="button" aria-pressed="false" class="px-3 py-2 rounded-xl text-xs font-semibold border bg-white border-slate-200 text-slate-600 hover:bg-slate-50">Acak urutan</button>
+        </div>
+        <div id="phraseSlideNav" class="hidden items-center gap-2">
+          <button id="phrasePrevBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold">← Back</button>
+          <span id="phraseSlideCount" class="text-xs font-semibold text-slate-500 min-w-[76px] text-center">1 / 1</span>
+          <button id="phraseNextBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Next →</button>
+        </div>
+      </div>
+      <p id="phraseStudyCaption" class="hidden text-center text-xs text-slate-400 mb-3">Klik kartu untuk membalik dan melihat arti, contoh, serta pola kalimat.</p>
+      <div id="phraseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ==================== PANEL: KUIS KOMPLEKS ==================== -->
+    <section id="panel-quiz" class="panel hidden">
+      <div class="bg-gradient-to-r from-slate-900 to-indigo-900 text-white rounded-2xl p-5 mb-5 shadow-sm">
+        <h2 class="text-lg font-bold mb-1">Übungen A2–B2 · Wortschatz & Grammatik</h2>
+        <p class="text-sm text-slate-200">Latihan kontekstual tanpa petunjuk sebelum menjawab. Terjemahan bahasa Indonesia, alasan tata bahasa, dan alasan opsi lain salah muncul setelah menjawab.</p>
+      </div>
+      <div id="quizFilterCard" class="focus-filter-card bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm mb-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Fokus materi</label>
+            <select id="quizCat" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+              <option value="Semua" selected>Semua materi</option>
+              <option value="Kosakata">Seluruh kosakata</option>
+              <option value="Grammatik A2–B1">Grammatik A2–B1</option>
+              <option value="Grammatik A2">Grammatik A2</option>
+              <option value="Grammatik B1">Grammatik B1</option>
+              <option value="Satzbau">Satzbau</option>
+              <option value="Frasa">Frasa & Kolokasi</option>
+              <option value="Goethe A2">Goethe A2</option>
+              <option value="Goethe-Zertifikat B1">Goethe-Zertifikat B1</option>
+              <option value="Netzwerk v4">Netzwerk v4</option>
+              <option value="Verben">Verben</option>
+              <option value="Nomen">Nomen</option>
+              <option value="Adjektiv">Adjektiv</option>
+              <option value="Umum">Partikel & ungkapan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Konteks / tema</label>
+            <select id="quizTheme" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+              <option value="all">Semua tema</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Tipe soal</label>
+            <select id="quizType" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+              <option value="mixed">Campuran (PG, isian, isian ganda)</option>
+              <option value="mcq">Pilihan ganda saja</option>
+              <option value="fill">Isian singkat saja</option>
+              <option value="multi_fill">Isian ganda (2+ bagian)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Level</label>
+            <select id="quizLevel" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+              <option value="all">Semua Level</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Jumlah soal</label>
+            <select id="quizCount" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+              <option value="10">10 Soal</option>
+              <option value="20" selected>20 Soal</option>
+              <option value="35">35 Soal</option>
+              <option value="50">50 Soal</option>
+              <option value="100">100 Soal</option>
+              <option value="all">Semua soal dalam filter</option>
+            </select>
+          </div>
+          <div class="flex items-end">
+            <button id="startQuizBtn" class="w-full py-2 px-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl text-sm shadow-sm transition">
+              Acak & Mulai Kuis
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
+          <p id="quizBankStats" class="text-xs text-slate-500" aria-live="polite">Memuat bank soal…</p>
+          <button id="retryMistakesQuickBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-red-50 border border-red-200 text-red-700 hover:bg-red-100 text-xs font-semibold transition">
+            Ulangi Soal yang Salah (<span id="mistakeBadgeCount">0</span>)
+          </button>
+        </div>
+      </div>
+      <div id="quizContainer" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm max-w-3xl mx-auto"></div>
+    </section>
+
+    <!-- ==================== PANEL: STATISTIK & DAFTAR KESALAHAN ==================== -->
+    <section id="panel-stats" class="panel hidden space-y-5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="statsSummaryCards"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-3">Akurasi berdasarkan Level</h2>
+          <div id="statsByLevel" class="space-y-3 text-sm"></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-base font-bold text-slate-900 mb-3">Akurasi berdasarkan Topik</h2>
+          <div id="statsByTopic" class="space-y-2.5 text-sm max-h-72 overflow-y-auto card-scroll pr-1"></div>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Daftar Kesalahan Tersimpan</h2>
+            <p class="text-xs text-slate-500">Soal yang dijawab salah akan tercatat otomatis hingga Anda menjawabnya benar.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="practiceAllMistakesBtn" type="button" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+              Latih Soal yang Salah
+            </button>
+            <button id="clearMistakesBtn" type="button" class="px-3 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">
+              Bersihkan Daftar
+            </button>
+          </div>
+        </div>
+        <div id="mistakeListContainer" class="space-y-2.5"></div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-base font-bold text-slate-900">Riwayat Sesi Latihan</h2>
+          <button id="clearHistoryBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-red-600">Hapus riwayat</button>
+        </div>
+        <div id="quizHistoryContainer" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PANEL: NUANSA & SATZBAU ==================== -->
+    <section id="panel-tips" class="panel hidden space-y-4">
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 mb-2">01 • Perbedaan Nuansa yang Sering Tertukar</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2.5 pr-4 font-semibold">Pasangan Kata</th>
+                <th class="py-2.5 pr-4 font-semibold">Perbedaan Nuansa Spesifik</th>
+                <th class="py-2.5 font-semibold">Contoh Kalimat</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-brand-700 whitespace-nowrap">abfliegen vs. fliegen</td>
+                <td class="py-3 pr-4 text-slate-600"><strong>abfliegen</strong> fokus pada momen lepas landas/keberangkatan pesawat (trennbar, Perfekt: <em>ist abgeflogen</em>). <strong>fliegen</strong> adalah terbang secara umum.</td>
+                <td class="py-3 italic text-slate-700">Das Flugzeug fliegt um 14 Uhr ab. / Wir fliegen nach Berlin.</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-brand-700 whitespace-nowrap">beben vs. wackeln</td>
+                <td class="py-3 pr-4 text-slate-600"><strong>beben</strong> untuk getaran besar/luas (gempa bumi, lantai bergetar). <strong>wackeln</strong> untuk goyangan lokal pada benda kecil (meja goyang, gigi goyang).</td>
+                <td class="py-3 italic text-slate-700">Bei dem Erdbeben bebte die Erde. / Der Tisch wackelt.</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-brand-700 whitespace-nowrap">anstrahlen vs. bescheinen</td>
+                <td class="py-3 pr-4 text-slate-600"><strong>anstrahlen</strong> adalah sorotan cahaya terarah (lampu sorot/senter). <strong>bescheinen</strong> adalah cahaya alami/merata (matahari atau bulan).</td>
+                <td class="py-3 italic text-slate-700">Scheinwerfer strahlen die Brücke an. / Die Sonne bescheint das Tal.</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-brand-700 whitespace-nowrap">abkühlen (sein vs. haben)</td>
+                <td class="py-3 pr-4 text-slate-600">Pakai <strong>sein</strong> jika benda mendingin sendiri. Pakai <strong>haben</strong> jika kita sengaja mendinginkan sesuatu.</td>
+                <td class="py-3 italic text-slate-700">Die Suppe ist abgekühlt. / Ich habe den Tee abgekühlt.</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-brand-700 whitespace-nowrap">bestehen aus vs. bestehen</td>
+                <td class="py-3 pr-4 text-slate-600"><strong>bestehen aus + Dativ</strong> = terdiri dari. <strong>eine Prüfung bestehen</strong> = lulus ujian.</td>
+                <td class="py-3 italic text-slate-700">Der Kurs besteht aus vier Teilen. / Ich habe die Prüfung bestanden.</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-brand-700 whitespace-nowrap">verpassen vs. verlieren</td>
+                <td class="py-3 pr-4 text-slate-600"><strong>verpassen</strong> = ketinggalan jadwal/kesempatan. <strong>verlieren</strong> = kehilangan benda atau kalah.</td>
+                <td class="py-3 italic text-slate-700">Ich habe den Zug verpasst. / Ich habe meinen Schlüssel verloren.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-slate-900 mb-2">02 • Struktur Kalimat A2–B2 (Satzbau)</h2>
+        <ul class="space-y-2 text-sm text-slate-700 list-disc pl-5">
+          <li><strong>Hauptsatz (V2):</strong> Kata kerja terkonjugasi selalu di posisi ke-2. Awalan <em>trennbare Verben</em> pindah ke paling akhir (contoh: <em>Die Sonne <strong>geht</strong> im Osten <strong>auf</strong>.</em>).</li>
+          <li><strong>Nebensatz (weil, dass, wenn, obwohl):</strong> Kata kerja terkonjugasi pindah ke paling akhir (contoh: <em>..., weil der Tisch stark <strong>wackelt</strong>.</em>).</li>
+          <li><strong>TEKAMOLO:</strong> Urutan keterangan: <em>Temporal → Kausal → Modal → Lokal</em>.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    Tersimpan
+  </div>
+
+  <!-- Import Modal -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Tambah Kosakata Sendiri (CSV / JSON)</h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Tambahkan kosakata sendiri lewat file <code>.csv</code> / <code>.json</code>. Data tersimpan otomatis di browser (<code>localStorage</code>) tanpa duplikat.
+          </p>
+        </div>
+        <button id="closeImportModal" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold">✕</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700 transition">
+          📁 Pilih File CSV / JSON
+          <input type="file" id="importFileInput" accept=".csv,.json,.txt" class="hidden" />
+        </label>
+        <span class="text-slate-400">Format CSV: <code>de,id,pos,ex,ex_id,tip</code></span>
+      </div>
+      <textarea id="importTextarea" rows="7" placeholder="Contoh CSV:&#10;abholen,menjemput,Verben,Kannst du mich abholen?,Bisa jemput aku?,Trennbares Verb"
+        class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <button id="clearImportedBtn" class="px-3.5 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold transition">Hapus Kosakata Tambahan</button>
+        <div class="flex gap-2">
+          <button id="cancelImportBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">Batal</button>
+          <button id="doImportBtn" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

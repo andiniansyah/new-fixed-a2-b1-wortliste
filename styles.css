@@ -1,0 +1,80 @@
+{ box-sizing: border-box; }
+body {
+font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+background: #f7f6f1;
+color: #24332f;
+}
+.perspective { perspective: 1000px; }
+.preserve-3d { transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.flipped .preserve-3d { transform: rotateY(180deg); }
+.backface-hidden { backface-visibility: hidden; -webkit-backface-hidden: hidden; }
+.rotate-y-180 { transform: rotateY(180deg); }
+@keyframes studySlideIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+.study-slide-enter { animation: studySlideIn 0.22s ease-out both; }
+.card-scroll::-webkit-scrollbar { width: 4px; }
+.card-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+:root {
+--ui-bg: #f7f6f1;
+--ui-paper: #fffefa;
+--ui-ink: #24332f;
+--ui-muted: #77847e;
+--ui-line: #e7e8df;
+--ui-accent: #28665c;
+--ui-accent-dark: #204f48;
+--ui-radius: 20px;
+}
+html { scroll-behavior: smooth; }
+header {
+background: linear-gradient(112deg, #fffefa 0%, #f4f7f1 58%, #edf3f0 100%) !important;
+border-bottom: 1px solid #e4e8df !important;
+box-shadow: 0 8px 28px rgba(38, 65, 56, .045) !important;
+overflow: hidden;
+position: relative !important;
+}
+header:after {
+content: ""; position: absolute; width: 270px; height: 270px; border-radius: 50%;
+right: -95px; top: -170px; background: rgba(197, 215, 199, .22); pointer-events: none;
+}
+header > div { position: relative; z-index: 1; max-width: 1200px !important; padding-top: 22px !important; padding-bottom: 16px !important; }
+header h1 { color: #243a34 !important; font-weight: 800 !important; letter-spacing: -.045em !important; }
+header h1 span { color: var(--ui-accent) !important; }
+header nav button {
+border-radius: 13px !important; padding: 9px 15px !important; font-size: 12px !important;
+font-weight: 650 !important; transition: all .18s ease !important;
+}
+header nav button.bg-brand-600 { background: var(--ui-accent) !important; color: #fff !important; }
+header nav button.bg-slate-100 { background: rgba(255,255,255,.72) !important; color: #64736c !important; border: 1px solid #e5e9e2 !important; }
+#masteredCount { color: var(--ui-accent) !important; }
+#masteredBar { background: linear-gradient(90deg, #28665c, #4b8c78) !important; }
+main { max-width: 1200px !important; margin-top: 28px !important; padding-bottom: 64px !important; }
+main .bg-white { background-color: var(--ui-paper) !important; border-color: var(--ui-line) !important; box-shadow: 0 5px 22px rgba(42,58,49,.045) !important; }
+main .rounded-2xl { border-radius: var(--ui-radius) !important; }
+main .bg-gradient-to-r { background: linear-gradient(115deg, #285d54 0%, #36776a 68%, #648d78 100%) !important; border: 0 !important; }
+main button.bg-brand-600 { background: var(--ui-accent) !important; }
+main button.bg-brand-600:hover { background: var(--ui-accent-dark) !important; }
+input, select, textarea { min-height: 40px; border-radius: 12px !important; }
+input:focus, select:focus, textarea:focus { border-color: #78a394 !important; box-shadow: 0 0 0 3px rgba(67,126,106,.12) !important; }
+#cardGrid > *, #phraseGrid > * { min-width: 0; transition: transform .2s ease !important; }
+#cardGrid > *:hover, #phraseGrid > *:hover { transform: translateY(-2px); }
+
+/* Focus mode */
+body.focus-mode > header { display: none !important; }
+body.focus-mode main { margin-top: 14px !important; }
+body.focus-mode .focus-toolbar { display: flex !important; }
+body.focus-mode .focus-filter-card.is-collapsed { display: none !important; }
+.focus-toolbar {
+display: none; align-items: center; justify-content: space-between; gap: 12px;
+margin: 0 auto 14px; max-width: 900px; padding: 10px 14px;
+border: 1px solid var(--ui-line); border-radius: 14px; background: rgba(255,255,255,.94);
+}
+.focus-toolbar button {
+border: 1px solid #d9e3df; border-radius: 999px; padding: 6px 12px;
+color: #315f59; background: #f5f8f6; font-size: 12px; font-weight: 650;
+}
+
+@media (max-width: 767px) {
+header nav { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px !important; }
+header nav button { min-height: 38px; padding: 8px 8px !important; font-size: 11px !important; text-align: center; }
+#cardGrid, #phraseGrid { grid-template-columns: minmax(0, 1fr) !important; }
+}

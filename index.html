@@ -732,8 +732,17 @@
     let vocabRandomMode = false;
     let vocabShuffleOrder = [];
 
-    const posOptions = ["Semua", "Verben", "Nomen", "Adjektiv", "Adverb", "Umum", "Redewendung", "Partikel"];
-    const levelOptions = ["Semua", "Goethe A2", "Goethe-Zertifikat B1", "Netzwerk v4"];
+    function buildFilterOptions(preferred, values) {
+      return ["Semua", ...new Set([...preferred, ...values.filter(Boolean).map(String)])];
+    }
+    const posOptions = buildFilterOptions(
+      ["Verben", "Nomen", "Adjektiv", "Adverb", "Umum", "Redewendung", "Partikel"],
+      VOCAB.map(item => item.pos)
+    );
+    const levelOptions = buildFilterOptions(
+      ["Goethe A2", "Goethe-Zertifikat B1", "Netzwerk v4"],
+      VOCAB.map(item => item.tag)
+    );
     function renderFilterButtons(targetId, options, activeValue, onPick) {
       const bar = document.getElementById(targetId); bar.innerHTML = "";
       options.forEach(value => {
@@ -1245,10 +1254,22 @@
       return shuffle([correct, ...values]);
     }
 
-    const QUIZ_THEME_RULES = APP_DATA.QUIZ_THEME_RULES;;
+    const QUIZ_THEME_RULES = (APP_DATA.QUIZ_THEME_RULES || []).map(rule => {
+      const source = typeof rule?.re === "string" ? rule.re : "";
+      let matcher = rule?.re && typeof rule.re.test === "function" ? rule.re : null;
+      if (!matcher && source.trim()) {
+        try { matcher = new RegExp(source, "i"); }
+        catch (error) { console.warn(`Pola tema tidak valid untuk "${rule.name}":`, error); }
+      }
+      return { ...rule, matcher };
+    }).filter(rule => typeof rule.name === "string");
     function inferQuizTheme(text, fallback = "Kehidupan Sehari-hari") {
       const value = String(text || "").toLocaleLowerCase("de-DE");
-      for (const rule of QUIZ_THEME_RULES) if (rule.re.test(value)) return rule.name;
+      for (const rule of QUIZ_THEME_RULES) {
+        if (!rule.matcher) continue;
+        rule.matcher.lastIndex = 0;
+        if (rule.matcher.test(value)) return rule.name;
+      }
       return fallback;
     }
     function germanThemeLabel(theme) {

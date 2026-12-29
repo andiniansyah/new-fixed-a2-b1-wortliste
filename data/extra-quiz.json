@@ -1,0 +1,28 @@
+[
+{
+"kind": "grammar",
+"mode": "mcq",
+"cat": "Grammatik B1",
+"level": "B1",
+"theme": "Reisen & Verkehr",
+"questionId": "extra-001",
+"prompt": "Das Flugzeug ____ pünktlich um 14 Uhr vom Flughafen Frankfurt ____.",
+"promptId": "Pesawat lepas landas tepat waktu pukul 14.00 dari Bandara Frankfurt.",
+"answer": "fliegt ... ab",
+"options": ["fliegt ... ab", "abfliegt ...", "flog ... an", "fliegt ... an"],
+"explainId": "Jawaban benar: 'fliegt ... ab'. 'abfliegen' adalah trennbares Verb sehingga awalan 'ab-' pindah ke akhir kalimat. 'fliegt ... an' salah karena 'anfliegen' berarti terbang menuju suatu bandara."
+},
+{
+"kind": "grammar",
+"mode": "mcq",
+"cat": "Grammatik B1",
+"level": "B1",
+"theme": "Alltag & Konnektoren",
+"questionId": "extra-002",
+"prompt": "Ich komme heute später, ____ mein Zug Verspätung hat.",
+"promptId": "Saya datang lebih lambat hari ini karena kereta saya terlambat.",
+"answer": "weil",
+"options": ["weil", "denn", "deshalb", "trotzdem"],
+"explainId": "Jawaban benar: 'weil' karena kata kerja 'hat' berada di posisi paling akhir (Nebensatz)."
+}
+]
